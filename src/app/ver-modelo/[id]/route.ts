@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { exemploDoModelo } from "@/lib/exemplos";
 import { paginaSimples, respostaHtmlIsolada } from "@/lib/html-seguro";
 import { aplicarTrocas, preencher, VARIAVEIS, type Troca } from "@/lib/modelos";
 import { usuarioAtual } from "@/lib/sessao";
@@ -17,7 +18,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   } catch {
     /* sem trocas */
   }
-  const exemplo = Object.fromEntries(VARIAVEIS.map((v) => [v.id, v.exemplo]));
+  const exemplo = { ...Object.fromEntries(VARIAVEIS.map((v) => [v.id, v.exemplo])), ...exemploDoModelo(m.slug) };
   const html = preencher(aplicarTrocas(m.html, trocas), new Proxy(exemplo as Record<string, string>, { get: (o, k: string) => o[k] ?? `[${k}]` }));
   return respostaHtmlIsolada(html);
 }

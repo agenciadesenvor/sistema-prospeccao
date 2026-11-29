@@ -1,0 +1,39 @@
+/**
+ * Negócio fictício que preenche cada modelo na tela "Ver modelo".
+ * Cada modelo mostra um exemplo do próprio nicho; modelo sem entrada usa o PADRAO.
+ * Para um modelo novo, acrescente uma linha com o slug dele.
+ */
+type Exemplo = { nome: string; categoria: string; cidade: string; endereco: string };
+
+const PADRAO: Exemplo = { nome: "Casa Aurora", categoria: "Comércio local", cidade: "Campinas", endereco: "Rua das Palmeiras, 120 - Centro" };
+
+const POR_SLUG: Record<string, Exemplo> = {
+  "bio-noir": { nome: "Estúdio Grafite Tattoo", categoria: "Estúdio de tatuagem", cidade: "Curitiba", endereco: "Rua XV de Novembro, 840 - Centro" },
+  "bio-premium": { nome: "Clínica Âmbar", categoria: "Clínica de estética", cidade: "Belo Horizonte", endereco: "Rua Pernambuco, 415 - Savassi" },
+  "bio-revista": { nome: "Salão Maré Alta", categoria: "Salão de beleza", cidade: "Florianópolis", endereco: "Rua Bocaiúva, 210 - Centro" },
+  "bio-rota": { nome: "Cantina Dona Lia", categoria: "Restaurante", cidade: "Porto Alegre", endereco: "Rua Fernandes Vieira, 55 - Bom Fim" },
+  "bio-vitrine": { nome: "Sorriso Claro Odontologia", categoria: "Clínica odontológica", cidade: "Recife", endereco: "Av. Conselheiro Aguiar, 1200 - Boa Viagem" },
+  "bio-dossie": { nome: "Andrade & Lima Advogados", categoria: "Escritório de advocacia", cidade: "Brasília", endereco: "SCS Quadra 2, Bloco C - Asa Sul" },
+  "bio-portaria": { nome: "Moraes Advocacia", categoria: "Advocacia empresarial", cidade: "São Paulo", endereco: "Rua Haddock Lobo, 585 - Cerqueira César" },
+  "bio-letreiro": { nome: "Pizzaria Forno Velho", categoria: "Pizzaria", cidade: "Santos", endereco: "Av. Ana Costa, 310 - Gonzaga" },
+  "bio-carimbo": { nome: "Barbearia Navalha de Ouro", categoria: "Barbearia", cidade: "Goiânia", endereco: "Rua 9, 450 - Setor Oeste" },
+  "bio-brinquedo": { nome: "Patas & Petiscos", categoria: "Pet shop", cidade: "Ribeirão Preto", endereco: "Rua São Sebastião, 980 - Centro" },
+  "bio-placar": { nome: "Ringue Norte Boxe", categoria: "Academia de boxe", cidade: "Fortaleza", endereco: "Av. Santos Dumont, 2300 - Aldeota" },
+  "bio-adesivo": { nome: "Doce Cantinho", categoria: "Doceria", cidade: "Salvador", endereco: "Rua da Paciência, 120 - Rio Vermelho" },
+  "bio-embrulho": { nome: "Flor de Lis Floricultura", categoria: "Floricultura", cidade: "Niterói", endereco: "Rua Gavião Peixoto, 88 - Icaraí" },
+  "bio-estrela": { nome: "Esmalte & Brilho", categoria: "Manicure", cidade: "Natal", endereco: "Av. Prudente de Morais, 640 - Tirol" },
+  "bio-foco": { nome: "Ótica Lumière", categoria: "Ótica", cidade: "Vitória", endereco: "Av. Jerônimo Monteiro, 330 - Centro" },
+  "bio-lona": { nome: "Oficina Rota 7", categoria: "Oficina mecânica", cidade: "Uberlândia", endereco: "Av. João Naves de Ávila, 1500 - Santa Mônica" },
+  "bio-estetica": { nome: "Clínica Pele Leve", categoria: "Clínica de estética", cidade: "Maceió", endereco: "Av. Dr. Antônio Gouveia, 700 - Pajuçara" },
+};
+
+const semAcento = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+/** Valores fictícios do nicho do modelo (nome, categoria, cidade, endereço, Instagram e iniciais). */
+export function exemploDoModelo(slug: string): Record<string, string> {
+  const e = POR_SLUG[slug] ?? PADRAO;
+  const palavras = e.nome.split(/\s+/).filter((p) => /^[A-Za-zÀ-ÿ]/.test(p) && !/^(de|da|do|das|dos|e)$/i.test(p));
+  const iniciais = palavras.slice(0, 2).map((p) => semAcento(p[0]).toUpperCase()).join("");
+  const instagram = "@" + semAcento(e.nome).toLowerCase().replace(/[^a-z0-9]/g, "");
+  return { ...e, iniciais, instagram };
+}
