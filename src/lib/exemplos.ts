@@ -27,6 +27,9 @@ const POR_SLUG: Record<string, Exemplo> = {
   "bio-estetica": { nome: "Clínica Pele Leve", categoria: "Clínica de estética", cidade: "Maceió", endereco: "Av. Dr. Antônio Gouveia, 700 - Pajuçara" },
   "bio-retrato-preto": { nome: "Helena Duarte", categoria: "Estética facial", cidade: "Campinas", endereco: "Rua Coronel Quirino, 1100 - Cambuí" },
   "bio-retrato-nude": { nome: "Bianca Moretti", categoria: "Harmonização facial", cidade: "Londrina", endereco: "Av. Higienópolis, 1400 - Centro" },
+  "bio-editorial-dourado": { nome: "Marina Albuquerque", categoria: "Design de sobrancelhas", cidade: "Recife", endereco: "Rua da Hora, 520 - Espinheiro" },
+  "bio-verde-dourado": { nome: "Renata Siqueira", categoria: "Clínica de estética", cidade: "Uberaba", endereco: "Av. Leopoldino de Oliveira, 2100 - Centro" },
+  "bio-lotus": { nome: "Lívia Monteiro", categoria: "Nutrição e bem-estar", cidade: "Aracaju", endereco: "Av. Jorge Amado, 900 - Jardins" },
   "bio-retrato-marinho": { nome: "Laura Valente", categoria: "Nutricionista", cidade: "Joinville", endereco: "Rua Visconde de Taunay, 380 - Atiradores" },
 };
 
