@@ -25,6 +25,9 @@ const POR_SLUG: Record<string, Exemplo> = {
   "bio-foco": { nome: "Ótica Lumière", categoria: "Ótica", cidade: "Vitória", endereco: "Av. Jerônimo Monteiro, 330 - Centro" },
   "bio-lona": { nome: "Oficina Rota 7", categoria: "Oficina mecânica", cidade: "Uberlândia", endereco: "Av. João Naves de Ávila, 1500 - Santa Mônica" },
   "bio-estetica": { nome: "Clínica Pele Leve", categoria: "Clínica de estética", cidade: "Maceió", endereco: "Av. Dr. Antônio Gouveia, 700 - Pajuçara" },
+  "bio-retrato-preto": { nome: "Helena Duarte", categoria: "Estética facial", cidade: "Campinas", endereco: "Rua Coronel Quirino, 1100 - Cambuí" },
+  "bio-retrato-nude": { nome: "Bianca Moretti", categoria: "Harmonização facial", cidade: "Londrina", endereco: "Av. Higienópolis, 1400 - Centro" },
+  "bio-retrato-marinho": { nome: "Laura Valente", categoria: "Nutricionista", cidade: "Joinville", endereco: "Rua Visconde de Taunay, 380 - Atiradores" },
 };
 
 const semAcento = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "");
