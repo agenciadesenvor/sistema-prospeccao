@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const GET = rota<{ id: string }>(async (req, _, { id }) => {
   const n = await db.negocio.findUnique({
     where: { id },
-    include: { eventos: { orderBy: { criadoEm: "asc" } }, previas: { orderBy: { criadoEm: "desc" } }, cobrancas: { orderBy: { criadoEm: "desc" } } },
+    include: { eventos: { orderBy: { criadoEm: "asc" } }, previas: { where: { status: { not: "DESCARTADA" } }, orderBy: { criadoEm: "desc" } }, cobrancas: { orderBy: { criadoEm: "desc" } } },
   });
   if (!n) throw new ErroApi(404, "nao_encontrado", "Negócio não encontrado.");
   const base = await enderecoPublico(req);

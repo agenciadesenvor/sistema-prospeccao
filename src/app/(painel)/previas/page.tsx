@@ -5,14 +5,14 @@ import { Icone } from "@/components/icones";
 import { Cabecalho, Caixa, quando, Vazio } from "@/components/ui";
 import { enderecoPublico } from "@/lib/config";
 import { db } from "@/lib/db";
-import { marcacoes } from "@/lib/modelos";
+import { resumoDosModelos } from "@/lib/modelos-resumo";
 
 export const metadata = { title: "Prévias e modelos" };
 
 export default async function Previas() {
   const [modelos, previas, base] = await Promise.all([
-    db.modelo.findMany({ orderBy: { atualizadoEm: "desc" }, include: { _count: { select: { previas: true } } } }),
-    db.previa.findMany({ orderBy: { criadoEm: "desc" }, take: 40, include: { negocio: { select: { id: true, nome: true } }, modelo: { select: { nome: true } } } }),
+    resumoDosModelos(),
+    db.previa.findMany({ where: { status: { not: "DESCARTADA" } }, orderBy: { criadoEm: "desc" }, take: 40, include: { negocio: { select: { id: true, nome: true } }, modelo: { select: { nome: true } } } }),
     enderecoPublico(),
   ]);
   return (
@@ -23,7 +23,7 @@ export default async function Previas() {
       {modelos.length ? (
         <ul className="escalonado grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {modelos.map((m) => {
-            const vars = marcacoes(m.html);
+            const vars = m.variaveis;
             return (
               <li key={m.id} className="caixa caixa-viva relative flex flex-col overflow-hidden">
                 <div className="relative h-[190px] overflow-hidden border-b border-linha bg-white">
@@ -34,7 +34,7 @@ export default async function Previas() {
                     {m.nome}
                   </Link>
                   <p className="text-[13px] text-tinta-3">
-                    {vars.length} {vars.length === 1 ? "variável" : "variáveis"} · {m._count.previas} {m._count.previas === 1 ? "prévia" : "prévias"}
+                    {vars.length} {vars.length === 1 ? "variável" : "variáveis"} · {m.previas} {m.previas === 1 ? "prévia" : "prévias"}
                     {!m.ativo && " · desligado"}
                   </p>
                 </div>

@@ -100,8 +100,10 @@ export type ResumoCampo = { id: string; preenchido: boolean; mostra: string };
 
 /** O que a tela pode ver: valores comuns inteiros, secretos só os 4 últimos. */
 export async function resumoIntegracoes() {
-  const linhas = await db.config.findMany({ where: { chave: { startsWith: "integracao." } } });
-  const ativos = await db.config.findMany({ where: { chave: { startsWith: "ativo." } } });
+  const [linhas, ativos] = await Promise.all([
+    db.config.findMany({ where: { chave: { startsWith: "integracao." } } }),
+    db.config.findMany({ where: { chave: { startsWith: "ativo." } } }),
+  ]);
   const r: Record<string, { ativo: string | null; provedores: Record<string, Record<string, ResumoCampo>> }> = {};
   for (const g of GRUPOS) {
     r[g.id] = { ativo: ativos.find((a) => a.chave === `ativo.${g.id}`)?.valor ?? null, provedores: {} };
