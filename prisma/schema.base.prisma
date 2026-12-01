@@ -101,9 +101,22 @@ model Evento {
   porAgente  Boolean  @default(false)
   automatica Boolean  @default(false)
   agenteNome String?
+  /// audio | imagem | video | documento (mensagem com mídia)
+  midia        String?
+  /// Arquivo em dados/midia/ (aberto em /api/midia/{arquivo}).
+  midiaArquivo String?
+  /// Texto do áudio (recebido: transcrição; enviado: o que a voz falou).
+  transcricao  String?
+  /// Escrita pela IA conectada em Conexões → IA.
+  porIa        Boolean   @default(false)
+  /// Tokens gastos pela IA nesta mensagem (entrada + saída).
+  tokens       Int?
+  /// Quando a resposta foi vista no painel (null = nova).
+  lidaEm       DateTime?
   criadoEm   DateTime @default(now())
 
   @@index([negocioId, criadoEm])
+  @@index([tipo, lidaEm])
   @@index([criadoEm])
 }
 
@@ -115,6 +128,8 @@ model Modelo {
   html         String
   /// [{ de: "texto original", para: "nome" }]: troca feita além das {{marcações}}.
   trocas       String   @default("[]")
+  /// Valores de exemplo da miniatura: { "nome": "Dra. Helena Vilar", ... }. Vazio = os genéricos.
+  exemplo      String   @default("{}")
   ativo        Boolean  @default(true)
   criadoEm     DateTime @default(now())
   atualizadoEm DateTime @updatedAt
@@ -180,6 +195,8 @@ model ChaveApi {
   hash        String    @unique
   ativa       Boolean   @default(true)
   ultimoUsoEm DateTime?
+  /// Quantas chamadas à API esta chave fez.
+  chamadas    Int       @default(0)
   criadoEm    DateTime  @default(now())
 }
 
@@ -209,4 +226,64 @@ model Cobranca {
 
   @@index([status, criadoEm])
   @@index([externoId])
+}
+
+/// Conversa do WhatsApp com quem não está na esteira (botão "Todas as conversas").
+model ConversaAvulsa {
+  id           String   @id @default(cuid())
+  /// JID do WhatsApp (ou número, na Meta e na Z-API).
+  jid          String   @unique
+  telefone     String?
+  nome         String?
+  naoLidas     Int      @default(0)
+  ultimaEm     DateTime @default(now())
+  criadoEm     DateTime @default(now())
+  mensagens    MensagemAvulsa[]
+
+  @@index([ultimaEm])
+}
+
+model MensagemAvulsa {
+  id           String         @id @default(cuid())
+  conversaId   String
+  conversa     ConversaAvulsa @relation(fields: [conversaId], references: [id], onDelete: Cascade)
+  externoId    String?        @unique
+  deMim        Boolean        @default(false)
+  texto        String
+  midia        String?
+  midiaArquivo String?
+  transcricao  String?
+  automatica   Boolean        @default(false)
+  criadoEm     DateTime       @default(now())
+
+  @@index([conversaId, criadoEm])
+}
+
+/// Cada gasto com IA, transcrição e voz (e o que os agentes externos reportam).
+/// Dinheiro em micro-dólar (US$ × 1.000.000), Int como o resto do banco.
+model Gasto {
+  id            String   @id @default(cuid())
+  /// resposta | sugestao | ia_escreve | teste | transcricao | voz | clone | externo
+  tipo          String
+  /// ia | transcricao | voz | externo
+  grupo         String
+  provedor      String
+  modelo        String?
+  tokensEntrada Int      @default(0)
+  tokensSaida   Int      @default(0)
+  segundos      Float?
+  caracteres    Int?
+  custoMicro    Int      @default(0)
+  /// Sem preço na tabela, ou duração do áudio estimada.
+  estimado      Boolean  @default(false)
+  semPreco      Boolean  @default(false)
+  negocioId     String?
+  chaveId       String?
+  agenteNome    String?
+  descricao     String?
+  criadoEm      DateTime @default(now())
+
+  @@index([criadoEm])
+  @@index([negocioId])
+  @@index([chaveId])
 }

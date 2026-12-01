@@ -18,7 +18,15 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   } catch {
     /* sem trocas */
   }
-  const exemplo = { ...Object.fromEntries(VARIAVEIS.map((v) => [v.id, v.exemplo])), ...exemploDoModelo(m.slug) };
+  // Exemplo: o padrão das variáveis, depois o exemplo fictício do nicho (lib/exemplos) e,
+  // por cima, o exemplo próprio que o modelo guarda no banco.
+  let proprio: Record<string, string> = {};
+  try {
+    proprio = JSON.parse(m.exemplo);
+  } catch {
+    /* sem exemplo próprio */
+  }
+  const exemplo = { ...Object.fromEntries(VARIAVEIS.map((v) => [v.id, v.exemplo])), ...exemploDoModelo(m.slug), ...proprio };
   const html = preencher(aplicarTrocas(m.html, trocas), new Proxy(exemplo as Record<string, string>, { get: (o, k: string) => o[k] ?? `[${k}]` }));
   return respostaHtmlIsolada(html);
 }

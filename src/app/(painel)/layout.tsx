@@ -28,6 +28,7 @@ export default async function LayoutPainel({ children }: { children: React.React
         { href: "/esteira", nome: "Esteira", icone: "esteira" as const },
         { href: "/rastro", nome: "Rastro", icone: "rastro" as const },
         { href: "/conversas", nome: "Conversas", conta: naoLidas, icone: "conversas" as const },
+        { href: "/travas", nome: "Travas", icone: "escudo" as const },
       ],
     },
     {
@@ -38,7 +39,13 @@ export default async function LayoutPainel({ children }: { children: React.React
         { href: "/lista-negra", nome: "Lista negra", icone: "lista" as const },
       ],
     },
-    { nome: "Dinheiro", itens: [{ href: "/cobrancas", nome: "Cobranças", icone: "cobrancas" as const }] },
+    {
+      nome: "Dinheiro",
+      itens: [
+        { href: "/cobrancas", nome: "Cobranças", icone: "cobrancas" as const },
+        { href: "/custos", nome: "Custos", icone: "dinheiro" as const },
+      ],
+    },
     {
       nome: "Sistema",
       itens: [

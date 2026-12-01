@@ -8,6 +8,44 @@
 <p align="center">Prospecção do começo ao fim: do Google Maps ao Pix, sem planilha no meio.</p>
 
 
+## 🎙️ Novidades da v0.2: IA, voz, travas e custos
+
+Pedido da galera (issues [#1](https://github.com/matheusmongarde/garimpo/issues/1) e [#2](https://github.com/matheusmongarde/garimpo/issues/2)) e mais um pouco:
+
+**Conversas**
+- ✅ **Cara de WhatsApp.** Balões, ✓✓, separador de dia, bolinha verde de não lida, etiqueta de **Resposta automática** e de mensagem escrita pela **IA**.
+- ✅ **Todas as conversas.** Antes só aparecia quem você chamou. Agora o botão **Todas as conversas** mostra quem te chamou de fora da esteira; um clique e vira negócio.
+- ✅ **Áudio transcrito.** Lead que responde por áudio aparece com o texto embaixo do player, nos 4 WhatsApps (Baileys, Evolution, Meta, Z-API). "Pare de mandar" e "quero falar com uma pessoa" também valem no áudio.
+- ✅ **Grave e mande áudio.** Toque no microfone, fale, envie. Chega como nota de voz de verdade.
+- ✅ **Pedir para a IA.** Escreva "confirma o valor e pergunta se dá pra ligar amanhã": a IA escreve no tom da conversa e já manda, em texto ou em áudio.
+
+**IA e voz**
+- ✅ **Conecte a IA que quiser** (Conexões → IA): Claude, ChatGPT, Gemini, Grok, DeepSeek, OpenRouter ou qualquer endpoint compatível (Groq, Ollama, LM Studio).
+- ✅ **A IA responde sozinha** (Conversas → IA): desligada, rascunho (você aprova) ou automática. Passa pelas travas e pela lista negra; se escrever termo proibido, reescreve.
+- ✅ **Voz grátis.** 5 vozes em português que rodam no seu computador (Dii, Faber, Jeff, Cadu, Miro): sem chave, sem token, sem custo. Vem no `npm run tudo`.
+- ✅ **ElevenLabs e clonar a sua voz.** Leia um texto de 1 minuto e a ElevenLabs cria uma voz igual à sua (precisa de plano pago lá).
+
+**Controle**
+- ✅ **Travas** (menu Operação): cada trava liga, desliga e se ajusta sozinha. Pausa, modo teste, limite por dia, intervalo, **horário de envio**, limites da IA e **teto de gasto por dia**.
+- ✅ **Custos** (menu Dinheiro): quanto a IA, a transcrição e a voz gastaram, por modelo, por função, por conversa, por dia, custo por lead que respondeu e por negócio fechado. Agentes externos (Claude Code, OpenClaw, n8n) aparecem com as chamadas à API e os tokens que reportarem. A tabela de preços é editável.
+
+**Prévias**
+- ✅ **3 modelos prontos**: Clínica (saúde), Editorial (advocacia e psicologia) e Bento (nutrição). Importar o seu HTML continua igual.
+
+**Qual transcrição e qual voz usar?** Transcrição: **Groq** (Whisper large v3 turbo) é a mais rápida e quase de graça; **ElevenLabs Scribe v2** é a mais precisa com sotaque e barulho. Voz: a **grátis** para começar; **ElevenLabs** (`eleven_v3`, ou a sua voz clonada) para soar como gente.
+
+**Como atualizar (o banco não é mexido, só ganha colunas e tabelas novas):** pare o sistema, faça uma cópia da pasta `dados` e rode:
+
+```bash
+git pull && npm install && npm run setup && npm run tudo
+```
+
+O `npm run setup` mantém os seus tokens; responda "sim" na pergunta nova (voz grátis). Na VPS com pm2: `git pull && npm install && (cd servicos/voz && npm install) && npm run build && pm2 restart all && pm2 start ecosystem.config.cjs --only garimpo-voz`.
+
+> Evolution API: ligue **Webhook base64** na instância para o áudio chegar mais rápido (sem isso o Garimpo pede o áudio à Evolution, também funciona).
+
+---
+
 ## Pedágio
 
 O Garimpo é grátis para sempre. O pedágio é outro, e não custa nada:
@@ -15,7 +53,8 @@ O Garimpo é grátis para sempre. O pedágio é outro, e não custa nada:
 1. Seguir o **[@mongarde_](https://x.com/mongarde_)** no X.
 2. Cadastrar o seu projeto no ranking do **[mamaevireidev.com.br](https://mamaevireidev.com.br)**.
 3. Dar uma força ao **[Clara Finance](https://github.com/cesaroeduardo/clara-finance?utm_source=mamaevireidev&utm_medium=ranking&utm_campaign=clara-finance&mvd_cid=zVTQdltE9CLQS7Yf)**, projeto de um amigo (uma estrela já ajuda).
-4. Entrar na **[comunidade do X no WhatsApp](https://chat.whatsapp.com/GBKvnYBUEaaBqsJtzibh4r?s=cl&p=i&iam=2)**.
+4. Visitar o **[deidegraca.com.br](https://deidegraca.com.br)**.
+5. Entrar na **[comunidade do X no WhatsApp](https://chat.whatsapp.com/GBKvnYBUEaaBqsJtzibh4r?s=cl&p=i&iam=2)**.
 
 Dentro do sistema, a seção **Pedágio** tem os mesmos links.
 
@@ -24,7 +63,10 @@ Sistema de prospecção completo, aberto e grátis. Você baixa, sobe onde quise
 - **Rastro** — acha negócios no Google Maps com um navegador de verdade.
 - **Esteira** — cada negócio anda sozinho: encontrado → prévia pronta → contatado → respondeu → fechado.
 - **Prévias** — importe **qualquer página HTML** e ela vira modelo. Cada negócio ganha um link com o nome, telefone, nota e endereço dele.
-- **Conversas** — WhatsApp por QR code (Baileys), Evolution API, API oficial da Meta ou Z-API. Toda mensagem passa por travas (modo teste, limite por dia, intervalo entre mensagens frias) e pela lista negra.
+- **Conversas** — com cara de WhatsApp. QR code (Baileys), Evolution API, API oficial da Meta ou Z-API. Toda mensagem passa por travas (modo teste, limite por dia, intervalo entre mensagens frias) e pela lista negra. Áudio chega transcrito; dá para responder em voz.
+- **IA nas conversas** — conecte Claude, ChatGPT, Gemini, Grok, DeepSeek, OpenRouter ou qualquer IA compatível. Ela responde em rascunho ou sozinha, dentro das travas.
+- **Voz** — grave áudio, deixe a IA falar (voz grátis no seu computador, ElevenLabs ou a sua voz clonada).
+- **Travas e Custos** — cada trava liga e desliga sozinha, com teto de gasto por dia; e cada token gasto aparece em Custos.
 - **Lista negra** — o que nunca pode sair num texto. Bloqueia o envio.
 - **Skills dos agentes** — os manuais (SKILL.md) que o seu agente lê. Já vem com as 8 skills do [skill-prospeccao](https://github.com/matheusmongarde/skill-prospeccao) e importa qualquer repositório do GitHub.
 - **Cobranças** — link de pagamento por Mercado Pago, Stripe, Asaas ou Pix direto (QR com a sua chave). Pagou, o negócio fecha sozinho.
@@ -116,7 +158,10 @@ O mapa (`GET /api/v1`) lista cada rota com exemplo. OpenAPI em `/api/v1/openapi.
 | Negócios | listar, criar (sem duplicar), editar, mover de etapa, anotar |
 | Rastro | buscar no Maps e já pôr na esteira |
 | Prévias | criar/editar modelos, gerar prévia, mudar status |
-| Conversas | enviar (com travas), ler respostas novas, mudar as travas |
+| Conversas | enviar texto ou áudio (com travas), ler respostas novas (com transcrição), todas as conversas, mudar as travas |
+| IA | ligar/desligar, sugerir, pedir para a IA escrever e mandar, aprovar rascunhos, clonar voz |
+| Travas | ver e mudar cada trava (inclui horário e teto de gasto) |
+| Custos | resumo por modelo/função/conversa/agente, reportar gasto do agente, tabela de preços |
 | Lista negra | listar, adicionar, conferir e limpar um texto |
 | Skills | listar, ler, criar, editar, apagar, importar do GitHub |
 | Cobranças | criar link, conferir, marcar paga, cancelar |

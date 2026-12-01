@@ -167,7 +167,8 @@ export default async function Negocio({ params }: { params: Promise<{ id: string
               {ultimas.length ? (
                 ultimas.map((m) => (
                   <p key={m.id} className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-[14px] ${m.tipo === "MENSAGEM_ENVIADA" ? "self-end rounded-br-md bg-acao text-acao-texto" : "self-start rounded-bl-md border border-linha bg-superficie"}`}>
-                    {m.texto}
+                    {m.midia === "audio" ? `🎤 ${m.transcricao ?? "mensagem de voz"}` : m.texto}
+                    {m.porIa && <span className="ml-1.5 text-[11px] opacity-70">✨ IA</span>}
                   </p>
                 ))
               ) : (

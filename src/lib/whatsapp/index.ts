@@ -22,6 +22,8 @@ export type ClienteWhatsapp = {
   verificar(numero: string): Promise<string | null>;
   /** `valores` (nome, cidade, categoria…) preenchem o modelo aprovado da 1ª mensagem na API da Meta. `texto` volta quando o enviado foi outro (o modelo). */
   enviar(destino: string, texto: string, opcoes: { primeira: boolean; valores?: Record<string, string> }): Promise<{ id: string; em: Date; texto?: string }>;
+  /** Nota de voz (ogg/opus), como se tivesse gravado no celular. */
+  enviarAudio(destino: string, audio: Buffer, mime: string): Promise<{ id: string; em: Date }>;
 };
 
 export class WhatsappIndisponivel extends Error {}
@@ -65,6 +67,10 @@ function baileys(v: Valores): ClienteWhatsapp {
     },
     async enviar(destino, texto) {
       const r = await http<{ id: string; em: string }>(`${base}/enviar`, { method: "POST", headers: h, body: JSON.stringify({ jid: destino, texto }), timeoutMs: 45_000 });
+      return { id: r.id, em: new Date(r.em) };
+    },
+    async enviarAudio(destino, audio, mime) {
+      const r = await http<{ id: string; em: string }>(`${base}/enviar-audio`, { method: "POST", headers: h, body: JSON.stringify({ jid: destino, base64: audio.toString("base64"), mimetype: mime }), timeoutMs: 90_000 });
       return { id: r.id, em: new Date(r.em) };
     },
   };
@@ -111,6 +117,16 @@ function evolution(v: Valores): ClienteWhatsapp {
         timeoutMs: 45_000,
       });
       if (!r.key?.id) throw new Error("A Evolution não devolveu o id da mensagem");
+      return { id: r.key.id, em: new Date() };
+    },
+    async enviarAudio(destino, audio) {
+      const r = await http<{ key?: { id?: string } }>(`${base}/message/sendWhatsAppAudio/${inst}`, {
+        method: "POST",
+        headers: h,
+        body: JSON.stringify({ number: destino.split("@")[0], audio: audio.toString("base64"), encoding: true, delay: 3000 }),
+        timeoutMs: 90_000,
+      });
+      if (!r.key?.id) throw new Error("A Evolution não devolveu o id do áudio");
       return { id: r.key.id, em: new Date() };
     },
   };
@@ -168,6 +184,18 @@ function meta(v: Valores): ClienteWhatsapp {
       if (!id) throw new Error("A Meta não devolveu o id da mensagem");
       return { id, em: new Date(), texto: enviado };
     },
+    async enviarAudio(destino, audio) {
+      const f = new FormData();
+      f.append("messaging_product", "whatsapp");
+      f.append("type", "audio/ogg");
+      f.append("file", new Blob([new Uint8Array(audio)], { type: "audio/ogg" }), "voz.ogg");
+      const up = await http<{ id?: string }>(`${GRAPH}/${pid}/media`, { method: "POST", headers: { authorization: `Bearer ${v.token}` }, body: f, timeoutMs: 60_000 });
+      if (!up.id) throw new Error("A Meta não aceitou o áudio");
+      const r = await http<{ messages?: { id: string }[] }>(`${GRAPH}/${pid}/messages`, { method: "POST", headers: h, body: JSON.stringify({ messaging_product: "whatsapp", to: destino, type: "audio", audio: { id: up.id } }) });
+      const id = r.messages?.[0]?.id;
+      if (!id) throw new Error("A Meta não devolveu o id do áudio");
+      return { id, em: new Date() };
+    },
   };
 }
 
@@ -215,6 +243,17 @@ function zapi(v: Valores): ClienteWhatsapp {
       if (!id) throw new Error("A Z-API não devolveu o id da mensagem");
       return { id, em: new Date() };
     },
+    async enviarAudio(destino, audio) {
+      const r = await http<{ messageId?: string; id?: string; zaapId?: string }>(`${base}/send-audio`, {
+        method: "POST",
+        headers: h,
+        body: JSON.stringify({ phone: destino, audio: `data:audio/ogg;base64,${audio.toString("base64")}`, waveform: true, delayMessage: 3 }),
+        timeoutMs: 90_000,
+      });
+      const id = r.messageId ?? r.id ?? r.zaapId;
+      if (!id) throw new Error("A Z-API não devolveu o id do áudio");
+      return { id, em: new Date() };
+    },
   };
 }
 
@@ -248,4 +287,8 @@ export type Recebida = {
   deMim: boolean;
   texto: string;
   em: Date;
+  /** Nome que a pessoa pôs no WhatsApp (quando o provedor manda). */
+  nome?: string | null;
+  /** Áudio da mensagem: os bytes, ou como buscá-los. Vira arquivo + transcrição. */
+  audio?: { base64?: string; buscar?: () => Promise<Buffer>; mime?: string | null } | null;
 };

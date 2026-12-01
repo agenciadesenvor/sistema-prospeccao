@@ -137,7 +137,15 @@ export function Integracao({ grupoId, resumo, escolhido, hrefDe, proximo, webhoo
                     placeholder={c.secreto && salvo?.[c.id]?.preenchido ? salvo[c.id].mostra : c.exemplo}
                     autoComplete="off"
                     spellCheck={false}
+                    list={c.sugestoes ? `sug-${grupoId}-${atual.id}-${c.id}` : undefined}
                   />
+                  {c.sugestoes && (
+                    <datalist id={`sug-${grupoId}-${atual.id}-${c.id}`}>
+                      {c.sugestoes.map((x) => (
+                        <option key={x} value={x} />
+                      ))}
+                    </datalist>
+                  )}
                 </Campo>
               ),
             )}

@@ -7,7 +7,7 @@ export type RotaApi = { metodo: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; cam
 export const ROTAS: RotaApi[] = [
   // Negócios
   { area: "negocios", metodo: "GET", caminho: "/api/v1/negocios", faz: "Lista negócios da esteira.", consulta: { etapa: "ENCONTRADO|PREVIA_PRONTA|CONTATADO|RESPONDEU|FECHADO|DESCARTADO", q: "busca por nome/cidade", limite: "1-200 (padrão 50)" } },
-  { area: "negocios", metodo: "POST", caminho: "/api/v1/negocios", faz: "Cria um negócio. Se já existir com o mesmo placeId ou WhatsApp, devolve o existente (novo: false).", corpo: { nome: "Barbearia do Zé", whatsapp: "19998765432", cidade: "Campinas", categoria: "Barbearia", endereco: "Rua X, 10", site: null, instagram: "@ze", nota: 4.8, avaliacoes: 120, linkMaps: "https://maps…", placeId: "ChIJ…", observacoes: "achado pelo agente" } },
+  { area: "negocios", metodo: "POST", caminho: "/api/v1/negocios", faz: "Cria um negócio. Se já existir com o mesmo placeId ou WhatsApp, devolve o existente (novo: false).", corpo: { nome: "Marcenaria Tavares", whatsapp: "19998765432", cidade: "Campinas", categoria: "Barbearia", endereco: "Rua X, 10", site: null, instagram: "@marcenariatavares", nota: 4.8, avaliacoes: 120, linkMaps: "https://maps…", placeId: "ChIJ…", observacoes: "achado pelo agente" } },
   { area: "negocios", metodo: "GET", caminho: "/api/v1/negocios/{id}", faz: "Ficha completa: dados, histórico, conversa, prévias e cobranças." },
   { area: "negocios", metodo: "PATCH", caminho: "/api/v1/negocios/{id}", faz: "Atualiza dados do negócio.", corpo: { whatsapp: "19998765432", observacoes: "…", conversaPausada: false } },
   { area: "negocios", metodo: "DELETE", caminho: "/api/v1/negocios/{id}", faz: "Apaga o negócio e tudo dele." },
@@ -26,10 +26,31 @@ export const ROTAS: RotaApi[] = [
   { area: "previas", metodo: "PATCH", caminho: "/api/v1/previas/{id}", faz: "Muda o status da prévia.", corpo: { status: "RASCUNHO|ENVIADA|APROVADA|DESCARTADA" } },
   // Conversas
   { area: "conversas", metodo: "GET", caminho: "/api/v1/conversas/situacao", faz: "Daria para enviar agora? Mostra a trava que bloqueia e o estado do WhatsApp.", consulta: { negocioId: "obrigatório" } },
-  { area: "conversas", metodo: "POST", caminho: "/api/v1/conversas/enviar", faz: "Envia pelo WhatsApp passando por todas as travas e pela lista negra. Erro 409 traz o motivo (pausado, modo_teste, limite_diario, espacamento, lista_negra, conversa_parada…).", corpo: { negocioId: "…", texto: "Oi, Zé! Vi a barbearia no Maps…" } },
-  { area: "conversas", metodo: "GET", caminho: "/api/v1/conversas/novas", faz: "Respostas que chegaram desde um momento (para o agente responder). Automáticas vêm marcadas.", consulta: { desde: "ISO 8601 (padrão: 24 h atrás)", automaticas: "1 para incluir" } },
+  { area: "conversas", metodo: "POST", caminho: "/api/v1/conversas/enviar", faz: "Envia pelo WhatsApp passando por todas as travas e pela lista negra. Erro 409 traz o motivo (pausado, modo_teste, limite_diario, espacamento, lista_negra, conversa_parada…).", corpo: { negocioId: "…", texto: "Oi, Renata! Vi a marcenaria no Maps…" } },
+  { area: "conversas", metodo: "GET", caminho: "/api/v1/conversas/novas", faz: "Respostas que chegaram desde um momento (para o agente responder). Automáticas vêm marcadas. Áudio vem com midia=\"audio\", transcricao e midiaUrl.", consulta: { desde: "ISO 8601 (padrão: 24 h atrás)", automaticas: "1 para incluir" } },
+  { area: "conversas", metodo: "POST", caminho: "/api/v1/conversas/audio", faz: "Envia nota de voz. JSON {negocioId, texto}: a Voz ligada (grátis, ElevenLabs, OpenAI) fala o texto. multipart {negocioId, gravacao}: manda um áudio gravado.", corpo: { negocioId: "…", texto: "Oi, Renata! Fiz uma prévia do site de vocês, posso te mandar?" } },
+  { area: "conversas", metodo: "POST", caminho: "/api/v1/conversas/transcrever", faz: "Transcreve de novo um áudio recebido (Conexões → Transcrição).", corpo: { eventoId: "…" } },
+  { area: "conversas", metodo: "GET", caminho: "/api/v1/conversas/todas", faz: "Todas as conversas do WhatsApp, inclusive de quem não está na esteira (tipo avulsa). Com ?id= de uma avulsa, traz as mensagens.", consulta: { id: "opcional" } },
+  { area: "conversas", metodo: "POST", caminho: "/api/v1/conversas/avulsas/{id}/enviar", faz: "Responde numa conversa avulsa (lista negra e modo teste valem). audio=true manda em voz.", corpo: { texto: "…", audio: false } },
+  { area: "conversas", metodo: "POST", caminho: "/api/v1/conversas/avulsas/{id}/negocio", faz: "Põe a conversa avulsa na esteira: vira negócio com as mensagens.", corpo: { nome: "Marcenaria Tavares" } },
+  { area: "ia", metodo: "GET", caminho: "/api/v1/conversas/ia", faz: "Como a IA interna conversa (modo, voz, instruções, limites) e qual IA/voz está ligada." },
+  { area: "ia", metodo: "PUT", caminho: "/api/v1/conversas/ia", faz: "Liga/desliga a IA interna. modo: desligado|rascunho|automatico. voz: nunca|espelhar|sempre.", corpo: { modo: "rascunho", voz: "espelhar", instrucoes: "Faço site com agendamento para clínicas por R$ 1.200…", limitePorConversa: 6, limiteDia: 60, atrasoMinSeg: 25, atrasoMaxSeg: 90 } },
+  { area: "ia", metodo: "POST", caminho: "/api/v1/conversas/ia/sugerir", faz: "A IA conectada escreve a próxima mensagem para um negócio, sem enviar.", corpo: { negocioId: "…" } },
+  { area: "ia", metodo: "POST", caminho: "/api/v1/conversas/ia/escrever", faz: "Pedir para a IA: diga o que falar, ela escreve no tom da conversa e envia (audio=true manda em voz; enviar=false só devolve o texto).", corpo: { negocioId: "…", instrucao: "confirma o valor e pergunta se dá pra ligar amanhã", audio: true } },
+  { area: "ia", metodo: "POST", caminho: "/api/v1/voz/clonar", faz: "Clona a sua voz na ElevenLabs (plano pago lá). multipart: nome + amostras (1 a 5 áudios, ~1-2 min no total). A voz nova já fica ligada." },
+  { area: "ia", metodo: "GET", caminho: "/api/v1/conversas/rascunhos", faz: "Rascunhos que a IA deixou para aprovar." },
+  { area: "ia", metodo: "POST", caminho: "/api/v1/conversas/rascunhos/{id}", faz: "Aprova (envia, com texto editado ou não) ou descarta um rascunho.", corpo: { acao: "enviar|descartar", texto: "opcional", audio: false } },
+  { area: "conversas", metodo: "GET", caminho: "/api/midia/{arquivo}", faz: "Arquivo de áudio de uma mensagem (o midiaUrl)." },
   { area: "conversas", metodo: "GET", caminho: "/api/v1/conversas/travas", faz: "Travas de envio (pausa, modo teste, limite por dia, intervalo)." },
   { area: "conversas", metodo: "PUT", caminho: "/api/v1/conversas/travas", faz: "Muda as travas.", corpo: { pausado: false, somenteTeste: true, numerosTeste: ["11999990000"], limiteDia: 20, intervaloMinSeg: 180, intervaloMaxSeg: 480 } },
+  // Travas
+  { area: "travas", metodo: "GET", caminho: "/api/v1/travas", faz: "Todas as travas, cada uma com ligado e os valores dela (pausa, modoTeste, limiteDia, espacamento, horario, iaPorConversa, iaPorDia, iaAtraso, teto)." },
+  { area: "travas", metodo: "PUT", caminho: "/api/v1/travas", faz: "Muda uma trava só.", corpo: { id: "horario", ligado: true, inicio: "08:00", fim: "19:00", dias: [1, 2, 3, 4, 5] } },
+  // Custos
+  { area: "custos", metodo: "GET", caminho: "/api/v1/custos", faz: "Quanto a IA, a transcrição e a voz gastaram: por modelo, função, conversa, agente externo e dia.", consulta: { periodo: "hoje|7d|30d|mes" } },
+  { area: "custos", metodo: "POST", caminho: "/api/v1/custos", faz: "O agente externo reporta o que gastou (soma na chave dele).", corpo: { modelo: "claude-sonnet-5-5", tokensEntrada: 12000, tokensSaida: 900, custoUsd: null, negocioId: "opcional", descricao: "respondi 3 leads" } },
+  { area: "custos", metodo: "GET", caminho: "/api/v1/custos/precos", faz: "Tabela de preços usada no cálculo." },
+  { area: "custos", metodo: "PUT", caminho: "/api/v1/custos/precos", faz: "Muda preços (manda só o que mudar).", corpo: { dolar: 5.4, ia: { "claude-sonnet-5-5": { entrada: 2, saida: 10 } } } },
   // Lista negra
   { area: "lista-negra", metodo: "GET", caminho: "/api/v1/lista-negra", faz: "Itens ativos, separados em termos proibidos e regras de escrita." },
   { area: "lista-negra", metodo: "POST", caminho: "/api/v1/lista-negra", faz: "Adiciona um item.", corpo: { termo: "alavancar", tipo: "PALAVRA|FRASE|REGEX|REGRA", substituicao: "aumentar", motivo: "jargão" } },
@@ -46,12 +67,12 @@ export const ROTAS: RotaApi[] = [
   { area: "skills", metodo: "POST", caminho: "/api/v1/skills/importar", faz: "Importa todas as skills de um repositório do GitHub.", corpo: { repo: "https://github.com/dono/repo", token: "opcional, só para privado" } },
   // Cobranças
   { area: "cobrancas", metodo: "GET", caminho: "/api/v1/cobrancas", faz: "Lista cobranças.", consulta: { status: "ABERTA|PENDENTE|PAGA|CANCELADA", negocioId: "opcional" } },
-  { area: "cobrancas", metodo: "POST", caminho: "/api/v1/cobrancas", faz: "Cria um link de pagamento no checkout ligado. valor em centavos.", corpo: { titulo: "Site profissional", valor: 49700, negocioId: "…", email: "cliente@email.com", nomeCliente: "Zé", descricao: "…", validadeDias: 7 } },
+  { area: "cobrancas", metodo: "POST", caminho: "/api/v1/cobrancas", faz: "Cria um link de pagamento no checkout ligado. valor em centavos.", corpo: { titulo: "Site profissional", valor: 49700, negocioId: "…", email: "cliente@email.com", nomeCliente: "Renata Tavares", descricao: "…", validadeDias: 7 } },
   { area: "cobrancas", metodo: "GET", caminho: "/api/v1/cobrancas/{id}", faz: "Uma cobrança (pergunta ao provedor se já foi paga)." },
   { area: "cobrancas", metodo: "PATCH", caminho: "/api/v1/cobrancas/{id}", faz: "Marca como paga (Pix direto) ou cancela.", corpo: { status: "PAGA|CANCELADA" } },
   // Conexões e sistema
   { area: "conexoes", metodo: "GET", caminho: "/api/v1/conexoes", faz: "Provedores ligados e campos preenchidos (segredos só com os 4 últimos caracteres)." },
-  { area: "conexoes", metodo: "PUT", caminho: "/api/v1/conexoes/{grupo}/{provedor}", faz: "Salva as chaves de um provedor e liga. grupo: checkout|whatsapp|rastro|email.", corpo: { valores: { accessToken: "APP_USR-…" }, ativar: true } },
+  { area: "conexoes", metodo: "PUT", caminho: "/api/v1/conexoes/{grupo}/{provedor}", faz: "Salva as chaves de um provedor e liga. grupo: checkout|whatsapp|rastro|email|ia|transcricao|voz.", corpo: { valores: { accessToken: "APP_USR-…" }, ativar: true } },
   { area: "conexoes", metodo: "POST", caminho: "/api/v1/conexoes/{grupo}/{provedor}/testar", faz: "Testa as chaves salvas." },
   { area: "sistema", metodo: "GET", caminho: "/api/v1/sistema", faz: "Nome, endereço público e números da semana." },
   { area: "sistema", metodo: "PUT", caminho: "/api/v1/sistema", faz: "Muda nome do sistema, endereço público e validade das prévias.", corpo: { nomeSistema: "Garimpo", appUrl: "https://…", validadePreviaDias: 30 } },
@@ -66,6 +87,9 @@ export const AREAS: Record<string, string> = {
   "lista-negra": "O que nunca pode sair num texto.",
   skills: "Manuais dos agentes (SKILL.md).",
   cobrancas: "Links de pagamento no checkout ligado.",
-  conexoes: "Chaves de checkout, WhatsApp, Rastro e e-mail.",
+  ia: "A IA interna que responde as conversas (rascunho ou automático) e a voz.",
+  conexoes: "Chaves de checkout, WhatsApp, Rastro, e-mail, IA, transcrição e voz.",
+  travas: "Cada trava liga e desliga sozinha: pausa, modo teste, limites, horário, IA e teto de gasto.",
+  custos: "Gasto com IA, transcrição e voz, e o que os agentes externos reportam.",
   sistema: "Ajustes gerais e senha.",
 };

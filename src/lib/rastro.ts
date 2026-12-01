@@ -58,7 +58,7 @@ async function chamar(caminho: string, corpo: unknown): Promise<Lugar[]> {
   return dados.lugares ?? [];
 }
 
-/** Um negócio pelo nome (ex.: "Barbearia do Zé", "Campinas"). */
+/** Um negócio pelo nome (ex.: "Marcenaria Tavares", "Campinas"). */
 export const buscarPorNome = (nome: string, cidade: string) => chamar("/buscar", { nome, cidade });
 
 /** Vários negócios de um tipo numa cidade, pulando os que já estão na esteira. */

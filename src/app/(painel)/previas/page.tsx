@@ -6,10 +6,12 @@ import { Cabecalho, Caixa, quando, Vazio } from "@/components/ui";
 import { enderecoPublico } from "@/lib/config";
 import { db } from "@/lib/db";
 import { resumoDosModelos } from "@/lib/modelos-resumo";
+import { garantirModelosProntos } from "@/lib/semente";
 
 export const metadata = { title: "Prévias e modelos" };
 
 export default async function Previas() {
+  await garantirModelosProntos();
   const [modelos, previas, base] = await Promise.all([
     resumoDosModelos(),
     db.previa.findMany({ where: { status: { not: "DESCARTADA" } }, orderBy: { criadoEm: "desc" }, take: 40, include: { negocio: { select: { id: true, nome: true } }, modelo: { select: { nome: true } } } }),
